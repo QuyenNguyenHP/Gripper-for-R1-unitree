@@ -1,103 +1,64 @@
-# Gripper SO101 đồng trục với cánh tay Unitree R1
+# Gripper
 
-Bàn tay R1 (`right_wrist_roll_link.STL`) là một nắm đấm có **lỗ trụ xuyên Ø30 mm**.
-Một **khung chữ U** ôm lấy nắm tay, có tay cầm cắm vào lỗ đó.
-Gripper SO101 bắt vào mặt trước của khung và **chĩa thẳng ra trước theo cẳng tay**.
-Điểm hai mũi kẹp chạm nhau nằm đúng trên trục cánh tay (trục khớp xoay cổ tay).
+Gripper driven by a Feetech ST3215 bus servo through a Waveshare/Seeed Bus Servo Adapter
+(CH343 USB serial, `/dev/ttyACM0`, 1 Mbps).
 
-![Lắp ráp](output/assembly_preview.png)
+## Shopping list
 
-## Chống xoay quanh lỗ tay cầm (bản v3)
+| # | Part | Purpose | Search keywords |
+|---|------|---------|-----------------|
+| 1 | **Feetech STS3215 (ST3215) 12V, ST3215-C018** (1/345, ~30 kg·cm) | Gripper servo (same as SO-101 Pro follower) | `Feetech STS3215 12V C018` |
+| 2 | **USB UVC camera module 1080p, 32×32 mm board**, OV2710 or OV5640, 90–120° wide-angle lens, M2 holes on 28 mm pitch | Wrist camera on the gripper (plug-and-play, works with OpenCV / LeRobot) | `USB camera module 32x32 1080P OV2710 wide angle` |
+| 3 | Feetech 3-pin 5264 servo cable, 20–30 cm | Servo ↔ Bus Servo Adapter / servo daisy-chain | `Feetech servo cable 3 pin 5264` |
+| 4 | Flexible flat (FPC/ribbon) USB cable or coiled USB cable, 1–1.5 m | Run the camera signal along the arm without blocking the joints | `flexible FPC USB cable`, `coiled USB cable` |
+| 5 | XT30 male pigtail, 16–18 AWG silicone wire (genuine Amass) | Take 24 V power from the robot's `24V \| BAT` port | `XT30 male pigtail 16AWG` |
+| 6 | DC-DC buck converter, input 9–60 V, output 12 V, ≥5 A (≥10 A for a full 6-servo arm) | Step 24 V down to 12 V for the servo | `DC-DC buck 12V 10A 60V input` |
+| 7 | Inline fuse 5–10 A | Protect the 24 V line | `inline fuse holder 10A` |
+| 8 | DC 5.5×2.1 mm male plug pigtail | Buck output → Bus Servo Adapter power jack | `DC 5.5x2.1 male pigtail` |
 
-Lỗ tròn không tự giữ được góc, nên khung được khóa bằng hai cách:
+**Before buying:**
+- Check the label on the existing servo. If it says **C001** (7.4 V version), buy C001 instead and **never feed it 12 V**.
+- Measure both XT30 ports on the robot with a multimeter. Use only the regulated 24 V port; the `BAT` port can be the raw battery voltage (~40–58 V).
+- Set and measure the buck converter's output (12 V) before connecting any servo.
 
-1. **Khuôn ôm.** Mặt trong của khung trên, tấm trước và tấm dưới được khoét theo đúng hình nắm tay R1, lấy từ file STL.
-   Khe hở là 0.4 mm theo phương đứng và 0.8 mm theo phương ngang.
-   Nắm tay có các bậc 6–9 mm ở mặt trên và mặt dưới, và các đốt ngón tay cong lồi ở mặt trước. Khuôn ăn khớp vào những chỗ đó.
-   Kết quả kiểm tra trên mô hình: khung chỉ rơ khoảng ±1.5°. Xoay quá 2° là khung chạm vào tay.
-2. **Đuôi và yên ôm cẳng tay.** Từ khung có một đuôi kéo ra sau, kết thúc bằng một yên ôm nửa trên cẳng tay (đoạn x = 45–65 mm).
-   Siết yên bằng **đai cổ dê hoặc dây velcro** đặt trong rãnh của yên. Yên nằm cách trục tay cầm khoảng 55 mm, nên lực đai nhỏ cũng khử được phần rơ còn lại.
-
-Toàn bộ khung trên được lắp **từ trên xuống**, tấm dưới lắp **từ dưới lên**. Hình dạng khuôn được tạo sao cho trượt vào được theo đúng hướng đó.
-
-## File (thư mục `output/`)
-
-| File | Dùng để |
-|---|---|
-| `r1_fit_test_plug.stl` | Gồm 3 bậc Ø28.8 / 29.2 / 29.6 để chọn đường kính tay cầm (`HANDLE_D`). |
-| `r1_u_bracket.stl` | Khung trên, in liền một khối: tấm trên + vành ôm + tay cầm + tấm trước + đuôi + yên cổ tay. Follower SO101 bắt vào mặt trước bằng 4 vít M3. |
-| `r1_u_bracket_with_so101_jaw_onepiece.stl` | Phương án khác: khung trên in liền với hàm cố định SO101. |
-| `r1_u_bottom_plate.stl` | Tấm dưới, mặt trong ôm theo đáy nắm tay. |
-| `assembly_preview.stl` / `.png` | Chỉ để xem, không in. |
-
-Phần còn lại lấy nguyên từ SO101: `moving_jaw_so101_v1.stl`, motor STS3215 và vít của motor.
-
-## Vật tư
-- 1 bu lông M5×25 và 1 đai ốc M5 (khóa tay cầm)
-- 2 vít M4×16 tự ren (tấm dưới vào chân tấm trước)
-- 4 vít M3×10 tự ren (follower vào khung; bản liền khối không cần)
-- **1 đai cổ dê inox, loại ôm được Ø60–80 mm, bản rộng ≤ 13 mm, hoặc 1 dây velcro rộng ≤ 13 mm** (ôm yên vào cẳng tay)
-- (Tùy chọn) Băng keo xốp mỏng hoặc cao su 0.5–1 mm, dán vào lòng khuôn nếu khuôn hơi lỏng so với tay thật
-
-## Lắp
-1. Luồn đai ốc M5 vào rãnh ngang trong tay cầm.
-2. Lắp gripper SO101 vào mặt trước khung: motor, hàm di động, rồi 4 vít M3.
-3. Hạ khung từ trên xuống: tay cầm vào lỗ nắm tay, yên đặt lên cẳng tay. Lòng khuôn phải ăn khớp vào nắm tay.
-4. Áp tấm dưới vào từ phía ngón út. Siết bu lông M5, rồi siết 2 vít M4.
-5. Quàng đai cổ dê (hoặc velcro) vào rãnh trên yên, vòng qua dưới cẳng tay, rồi siết.
-
-## In
-- **Khung trên:** úp ngược, tức là mặt trên phẳng của khung nằm xuống bàn in. Khi đó lòng khuôn quay lên trên, tay cầm và tấm trước dựng đứng, nên phần lớn không cần support.
-  Riêng hai cánh cong của yên cổ tay có thể cần support (chọn "touching buildplate").
-  Vật liệu PETG hoặc PLA+, 4–5 lớp vỏ, infill 40% trở lên.
-- **Tấm dưới:** đặt mặt phẳng xuống bàn in, lòng khuôn quay lên.
-- Chỉnh thông số trong phần `THAM SỐ THIẾT KẾ` của `make_r1_gripper.py`, rồi chạy lại 2 lệnh dưới. `check_fit.py` kiểm tra khung có lấn vào tay không và thử xoay khung để xem khuôn có khóa không.
-
-```powershell
-python make_r1_gripper.py
+Power wiring:
+```
+Robot 24V (XT30) → fuse → buck 24V→12V → DC jack → Bus Servo Adapter → servo
+                                           (adapter USB still goes to the PC)
 ```
 
-```powershell
-python check_fit.py
+## Gripper control script — `gripper.py`
+
+Needs only `pyserial`. Default servo ID is 6.
+
+```bash
+python3 gripper.py scan          # find servos on the bus
+python3 gripper.py status        # position, speed, load, voltage, temperature, errors
+python3 gripper.py monitor       # live status (Ctrl+C to stop)
+python3 gripper.py open
+python3 gripper.py close         # stops and holds if load exceeds LOAD_LIMIT
+python3 gripper.py goto 1200     # position 0..4095
+python3 gripper.py torque off    # release to move the gripper by hand
+python3 gripper.py               # interactive mode
 ```
 
-Các tham số hay chỉnh:
-- `HANDLE_D`: đường kính tay cầm.
-- `CLEAR_Z`, `CLEAR_XY`: độ chặt của khuôn ôm.
-- `TOP_LIP_Z`, `BOT_LIP_Z`: vành ôm sâu bao nhiêu.
-- `SADDLE_X0`, `SADDLE_X1`: vị trí yên trên cẳng tay.
-- `TIP_SHIFT_Z`: dịch điểm mũi kẹp lên hoặc xuống so với trục.
+Calibration (measured): fully closed 683, fully open 1669.
+Script settings: `OPEN_POS = 1640`, `CLOSE_POS = 690`, `LOAD_LIMIT = 600` (60 %).
 
-## Lưu ý
-- Khuôn ôm được tạo từ STL của URDF. Đây là lưới hiển thị, có thể lệch so với tay thật khoảng 0.5–1 mm.
-  - Nếu khung không hạ xuống được: tăng `CLEAR_Z` hoặc `CLEAR_XY` thêm 0.3–0.5 mm.
-  - Nếu khuôn lỏng: dán băng xốp mỏng vào lòng khuôn, đai cổ tay sẽ ép chặt lại.
-- Trục cánh tay được lấy là trục X của link (trục khớp wrist roll).
-- Vị trí mũi kẹp tính theo **hàm cố định**, tức là điểm hàm di động chạm vào khi đóng hẳn.
-  Nếu muốn tâm vật dày 20 mm nằm đúng trục, đặt `TIP_SHIFT_Z = -10`.
-- Hàm di động và motor không được mô phỏng (vì không có URDF của SO101). Chúng giữ nguyên vị trí tương đối với follower như trên SO101 gốc.
+The servo's EEPROM position limits were rewritten to **670–1680**. The previous limits
+(1667–3141, from an old LeRobot calibration) blocked closing. Running LeRobot with its old
+calibration file may write them back — recalibrate the gripper in LeRobot if that happens.
 
-## Bản v4 (sơ bộ): cắm thẳng vào cổ tay R1 bằng cổ có gân
+## Cable clip — `cable_clip/`
 
-Nắm tay R1 tháo ra được. Nó có một **cổ 5 gân** cắm vào vỏ đầu cẳng tay. Vỏ này gồm 2 nửa, có gân răng lược ăn vào rãnh của cổ.
-Bản v4 thay nắm tay bằng một chi tiết gồm: cổ có gân, mặt bích vai và đế bắt follower SO101. Không cần khuôn ôm hay đai.
+Omega cable clip for 3D printing, generated by `cable_clip/make_clip.py` (numpy only).
 
-Chạy lệnh dưới để tạo file vào `output/v4_spigot/`:
+Current output `cable_clip_D7.stl`: length 25 mm, width 9 mm, thickness 2 mm, cable Ø7 mm,
+total height 10 mm, two Ø4 mm screw holes at ±9.5 mm from center (19 mm apart).
 
-```powershell
-python make_r1_spigot_gripper.py
+The wall between each screw hole and the clip end is only 1 mm: print in PETG/ABS with
+3–4 perimeters and don't overtighten the screws.
+
+```bash
+cd cable_clip && python3 make_clip.py
 ```
-
-| File | Dùng để |
-|---|---|
-| `fit_test_spigot_1_D23.6.stl`, `_2_D24.0`, `_3_D24.4` | **In trước.** Chỉ có cổ gân và tấm vai mỏng, dùng để thử độ khít trong cẳng tay. Số rãnh khắc trên tấm (1, 2, 3) cho biết đó là mẫu nào. |
-| `r1_spigot_mount.stl` | Chi tiết chính. Follower SO101 bắt vào đây bằng 4 vít M3. |
-| `r1_spigot_mount_with_so101_jaw_onepiece.stl` | Phương án in liền với hàm cố định SO101. |
-| `preview_assembly.stl`, `preview.png` | Chỉ để xem. |
-
-Nguồn của các số đo:
-- **Đo bằng thước kẹp:** gân dày 3 mm, gân cao 1.7 mm (đáy rãnh Ø20.6), rãnh rộng 2 mm, bước 5 mm.
-- **Lấy từ STL:** Ø24.0, tâm cổ (y, z) = (−2.41, 0.53), cổ dài 27 mm (x = 42…69).
-- **Ước lượng, cần đo lại:** 2 vít đầu cổ (M4, cách nhau 7.6 mm theo trục Z).
-
-Mũi hàm cố định nằm trên trục tay, cách đầu cổ 139 mm (x = 181 mm trong hệ link).
